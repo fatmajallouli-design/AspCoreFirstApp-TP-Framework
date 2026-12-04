@@ -22,8 +22,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="Data\Seed\" />
-	  <Folder Include="Migrations\Catalog\" />
+	  <!-- Le fichier de seed des genres doit être copié dans bin/ (lu dans OnModelCreating) -->
+	  <Content Update="Data\Seed\genres.json" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 </Project>

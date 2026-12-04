@@ -1,37 +1,21 @@
 ﻿using ASPCoreFirstApp.Models;
-using MongoDB.Driver;
+using ASPCoreFirstApp.Repositories;
 
 namespace ASPCoreFirstApp.Services
 {
     public class ReviewService
     {
-        private readonly IMongoCollection<Review> _reviews;
+        private readonly IReviewRepository _repo;
 
-        // La collection "reviews" est fournie par Program.cs
-        public ReviewService(IMongoCollection<Review> reviews)
+        public ReviewService(IReviewRepository repo)
         {
-            _reviews = reviews;
+            _repo = repo;
         }
 
-        // 1. Récupérer tous les avis d'un film
-        public Task<List<Review>> GetByMovieAsync(int movieId) =>
-            _reviews.Find(r => r.MovieId == movieId)
-                    .SortByDescending(r => r.CreatedAt)
-                    .ToListAsync();
+        public Task<List<Review>> GetByMovieAsync(int movieId) => _repo.GetByMovieAsync(movieId);
 
-        // 2. Insérer un avis
-        public Task AddAsync(Review review) =>
-            _reviews.InsertOneAsync(review);
+        public Task AddAsync(Review review) => _repo.AddAsync(review);
 
-        // 3. Calculer la moyenne des notes (calculée par MongoDB)
-        public async Task<double?> GetAverageAsync(int movieId)
-        {
-            var result = await _reviews.Aggregate()
-                .Match(r => r.MovieId == movieId && r.Rating != null)
-                .Group(r => r.MovieId, g => new { Average = g.Average(x => x.Rating) })
-                .FirstOrDefaultAsync();
-
-            return result?.Average;
-        }
+        public Task<double?> GetAverageAsync(int movieId) => _repo.GetAverageAsync(movieId);
     }
 }

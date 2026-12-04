@@ -3,6 +3,7 @@ using ASPCoreFirstApp.Models;
 using ASPCoreFirstApp.Services;
 using Microsoft.EntityFrameworkCore;
 using MongoDB.Driver;
+using ASPCoreFirstApp.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +33,20 @@ builder.Services.AddSingleton(sp =>
 // Services métier
 builder.Services.AddScoped<RentalService>();
 builder.Services.AddScoped<ReviewService>();
+builder.Services.AddSingleton<IMovieService, MovieService>();
+builder.Services.AddScoped<IRentalService>(sp => sp.GetRequiredService<RentalService>());
+
+//Repository
+//builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
+builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
+builder.Services.AddScoped<IGenericRepository<Genre>>(sp =>
+    new GenericRepository<Genre>(sp.GetRequiredService<ApplicationDbContext>()));
+builder.Services.AddScoped<IGenericRepository<Rental>>(sp =>
+    new GenericRepository<Rental>(sp.GetRequiredService<RentalDbContext>()));
+builder.Services.AddScoped<IGenericRepository<Customer>>(sp =>
+    new GenericRepository<Customer>(sp.GetRequiredService<RentalDbContext>()));
+
 
 var app = builder.Build();
 
@@ -53,5 +68,15 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+using (var scope = app.Services.CreateScope())
+{
+    var service = (MovieService)scope.ServiceProvider
+        .GetRequiredService<IMovieService>();
+
+    var genreId = Guid.Parse("84ca0bcd-082c-49cb-aa77-ea2f1f5f8285");
+
+    service.AfficherSqlRequete4(genreId);
+}
 
 app.Run();
