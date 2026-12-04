@@ -1,0 +1,129 @@
+﻿@model ASPCoreFirstApp.ViewModels.MovieDetailsViewModel
+
+<h1>Les détails du film</h1>
+
+<h3>id : @Model.Movie.Id - Nom : @Model.Movie.Name</h3>
+<p>Genre : @Model.Movie.Genre?.Name</p>
+<p>Disponible : @(Model.Movie.IsAvailable ? "Oui" : "Non")</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@* ===== Location (partie 4.2) ===== *@
+@if (Model.Movie.IsAvailable)
+{
+    <form asp-action="Rent" asp-route-id="@Model.Movie.Id" method="post">
+        <select name="customerId" asp-items="ViewBag.Customers" class="form-select w-auto d-inline-block"></select>
+        <button type="submit" class="btn btn-success">Louer</button>
+    </form>
+}
+else
+{
+    <div class="alert alert-warning">Ce film est actuellement loué.</div>
+}
+
+<hr />
+
+@* ===== Avis (MongoDB) ===== *@
+<h3>
+    Avis
+    @if (Model.AverageRating.HasValue)
+    {
+        <small class="text-muted">— moyenne : @Model.AverageRating.Value.ToString("0.0") / 5 (@Model.Reviews.Count avis)</small>
+    }
+</h3>
+
+@if (!Model.Reviews.Any())
+{
+    <p>Aucun avis pour le moment.</p>
+}
+
+@foreach (var r in Model.Reviews)
+{
+    <div class="border rounded p-2 mb-2">
+        
+        @if (r.Rating.HasValue)
+        {
+            <span> — @r.Rating / 5</span>
+        }
+
+        @* Champs facultatifs : affichés seulement s'ils existent *@
+        @if (r.Spoiler == true)
+        {
+            <span class="badge bg-warning text-dark">Spoiler</span>
+        }
+        @if (r.Language != null)
+        {
+            <span class="badge bg-secondary">@r.Language</span>
+        }
+
+        @if (r.Comment != null)
+        {
+            <p class="mb-1">@r.Comment</p>
+        }
+
+        @if (r.Tags != null)
+        {
+            foreach (var t in r.Tags)
+            {
+                <span class="badge bg-info text-dark me-1">#@t</span>
+            }
+        }
+
+        <small class="text-muted d-block">@r.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+    </div>
+}
+
+@* ===== Formulaire « Donner un avis » ===== *@
+<h4 class="mt-4">Donner un avis</h4>
+
+<form asp-action="AddReview" method="post">
+    <input type="hidden" asp-for="NewReview.MovieId" />
+
+    
+
+    <div class="mb-2">
+        <label class="form-label">Note</label>
+        <select asp-for="NewReview.Rating" class="form-select w-auto">
+            @for (int i = 1; i <= 5; i++)
+            {
+                <option value="@i">@i</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-2">
+        <label class="form-label">Commentaire</label>
+        <textarea asp-for="NewReview.Comment" class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="mb-2">
+        <label class="form-label">Étiquettes (séparées par des virgules)</label>
+        <input asp-for="NewReview.TagsText" class="form-control" placeholder="action, suspense" />
+    </div>
+
+    <div class="mb-2">
+        <label class="form-label">Langue (facultatif)</label>
+        <select name="NewReview.Language" class="form-select w-auto">
+            <option value="">-- Aucune --</option>
+            <option value="fr">Français</option>
+            <option value="en">Anglais</option>
+            <option value="ar">Arabe</option>
+        </select>
+    </div>
+
+    <div class="form-check mb-3">
+        <input type="checkbox" name="NewReview.Spoiler" value="true" class="form-check-input" id="spoiler" />
+        <label class="form-check-label" for="spoiler">Contient un spoiler</label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Publier l'avis</button>
+</form>
+
+<a asp-action="Index" class="d-block mt-3">← Retour à la liste</a>

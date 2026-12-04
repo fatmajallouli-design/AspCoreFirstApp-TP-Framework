@@ -1,0 +1,57 @@
+﻿@model ASPCoreFirstApp.ViewModels.MovieCustomerViewModel
+
+<style>
+    .container-table {
+        width: 60%;
+        margin: 40px auto;
+    }
+    .customers-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .customers-table th {
+        text-align: left;
+        padding: 12px;
+        border-bottom: 2px solid #ccc;
+    }
+    .customers-table td {
+        padding: 15px 12px;
+    }
+    .customers-table tr:nth-child(even) {
+        background-color: #f0f0f0;
+    }
+    .customers-table a {
+        color: #1a73e8;
+        text-decoration: none;
+    }
+    .customers-table a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="container-table">
+    <h2>@Model.Movie.Name</h2>
+    <h4>Clients ayant réservé ce film</h4>
+
+    <table class="customers-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var customer in Model.Customers)
+            {
+                <tr>
+                    <td>@customer.Id</td>
+                    <td>
+                        <a asp-action="CustomerDetails" asp-route-id="@customer.Id">
+                            @customer.Name
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
