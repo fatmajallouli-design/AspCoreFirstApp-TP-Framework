@@ -10,6 +10,7 @@ namespace ASPCoreFirstApp.Services
         Task<List<Movie>> GetNeverRentedMoviesAsync();
         Task<double> GetAverageRentalsPerCustomerAsync();
         Task<List<RentalHistoryItemVm>> GetRentalHistoryAsync(int customerId);
-
+        Task<(bool Success, string? Error)> RentAsync(int movieId, int customerId);
+        Task<RentalHistoryItemVm?> GetRentalDetailsAsync(int id, int customerId);
     }
 }

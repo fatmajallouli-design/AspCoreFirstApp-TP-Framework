@@ -4,9 +4,12 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
-	</PropertyGroup>
+	  <UserSecretsId>28655c3d-211b-467e-ba46-ef36ba8c8b4e</UserSecretsId>
+  </PropertyGroup>
 
 	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
+		<PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.15" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
 			<PrivateAssets>all</PrivateAssets>
@@ -17,6 +20,7 @@
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
+		<PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="10.*" />
 		<PackageReference Include="MongoDB.Driver" Version="3.14.1" />
 		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
 	</ItemGroup>

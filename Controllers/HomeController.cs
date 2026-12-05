@@ -1,6 +1,7 @@
 using ASPCoreFirstApp.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ASPCoreFirstApp.Controllers
 {
@@ -20,6 +21,12 @@ namespace ASPCoreFirstApp.Controllers
         public IActionResult Error()
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        }
+
+        [Authorize]
+        public IActionResult TestIdentity()
+        {
+            return Content($"Utilisateur connecté : {User.Identity?.Name}");
         }
     }
 }

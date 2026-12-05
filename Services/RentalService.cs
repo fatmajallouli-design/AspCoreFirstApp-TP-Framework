@@ -31,7 +31,7 @@ namespace ASPCoreFirstApp.Services
 
         public async Task<(bool Success, string? Error)> RentAsync(int movieId, int customerId)
         {
-            // 1. Vérifications
+            
             var movie = await _catalog.Movies.FindAsync(movieId);
             if (movie == null)
                 return (false, "Film introuvable.");
@@ -43,11 +43,20 @@ namespace ASPCoreFirstApp.Services
             if (!customerExists)
                 return (false, "Client introuvable.");
 
-            // 2. Base catalogue : le film n'est plus disponible
             movie.IsAvailable = false;
+
+            try
+            {
+                await _catalog.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return (false, "Ce film vient d’être loué ou retiré du catalogue.");
+            }
+
             await _catalog.SaveChangesAsync();
 
-            // 3. Base location : nouvelle ligne Rental
+
             try
             {
                 _rental.Rentals.Add(new Rental
@@ -139,7 +148,7 @@ namespace ASPCoreFirstApp.Services
             var rentals = await _rentals.Query()
                 .Where(r => r.CustomerId == customerId)
                 .OrderByDescending(r => r.RentedAt)
-                .Select(r => new { r.MovieId, r.RentedAt })
+                .Select(r => new { r.MovieId, r.RentedAt, r.Id })
                 .ToListAsync();
 
             var movieIds = rentals.Select(r => r.MovieId).Distinct().ToList();
@@ -151,8 +160,34 @@ namespace ASPCoreFirstApp.Services
             return rentals.Select(r => new RentalHistoryItemVm
             {
                 MovieName = titles.GetValueOrDefault(r.MovieId, "Film retiré"),
-                RentedAt = r.RentedAt
+                RentedAt = r.RentedAt,
+                Id = r.Id
             }).ToList();
+        }
+
+
+
+        public async Task<RentalHistoryItemVm?> GetRentalDetailsAsync(int id, int customerId)
+        {
+            var rental = await _rentals.Query()
+                .Where(r => r.Id == id && r.CustomerId == customerId)
+                .Select(r => new { r.Id, r.MovieId, r.RentedAt })
+                .SingleOrDefaultAsync();
+
+            if (rental == null)
+                return null;
+
+            var movieName = await _movies.Query()
+                .Where(m => m.Id == rental.MovieId)
+                .Select(m => m.Name)
+                .SingleOrDefaultAsync();
+
+            return new RentalHistoryItemVm
+            {
+                Id = rental.Id,
+                MovieName = movieName ?? "Film retiré",
+                RentedAt = rental.RentedAt
+            };
         }
     }
 }

@@ -5,6 +5,7 @@ using ASPCoreFirstApp.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ASPCoreFirstApp.Controllers
 {
@@ -85,6 +86,7 @@ namespace ASPCoreFirstApp.Controllers
         // TP2 - 3. Tri dynamique et pagination
         [Route("Movie")]
         [Route("Movie/Index")]
+        [AllowAnonymous]
         public async Task<IActionResult> Index(string? sortOrder, int page = 1, int pageSize = 5)
         {
             ViewData["CurrentSort"] = sortOrder;
@@ -134,6 +136,8 @@ namespace ASPCoreFirstApp.Controllers
         }
 
         // TP2 - 2. Edit (GET) : formulaire pré-rempli
+        [Authorize(Roles = "Admin")]
+
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null) return NotFound();
@@ -148,6 +152,7 @@ namespace ASPCoreFirstApp.Controllers
         // TP2 - 2. Edit (POST) : mise à jour
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int id, [Bind("Id,Name,GenreId")] Movie movie)
         {
             if (id != movie.Id) return NotFound();
@@ -164,6 +169,7 @@ namespace ASPCoreFirstApp.Controllers
         }
 
         // TP2 - 2. Delete (GET) : page de confirmation
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null) return NotFound();
@@ -177,6 +183,7 @@ namespace ASPCoreFirstApp.Controllers
         }
 
         // TP2 - 2. Delete (POST) : suppression
+        [Authorize(Roles = "Admin")]
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -197,6 +204,7 @@ namespace ASPCoreFirstApp.Controllers
 
         // TP3 - 4.1 Ajout d'un film (GET) : formulaire vide
         //   (créé au TP2, complété au TP3)
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create()
         {
             await LoadGenresAsync();
@@ -206,6 +214,7 @@ namespace ASPCoreFirstApp.Controllers
         // TP3 - 4.1 Ajout d'un film (POST)
         //   genres depuis ApplicationDbContext, validation en français,
         //   IsAvailable = true, anti-falsification, redirection vers Index
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Name,GenreId")] Movie movie)
@@ -232,25 +241,26 @@ namespace ASPCoreFirstApp.Controllers
 
         // TP3 - 4.2 Location d'un film (opération sur deux bases)
         //   appelle RentalService, message d'erreur en cas d'échec
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Rent(int id, int customerId)
-        {
-            var (success, error) = await _rentals.RentAsync(id, customerId);
+        //[HttpPost]
+        //[ValidateAntiForgeryToken]
+        //public async Task<IActionResult> Rent(int id, int customerId)
+        //{
+          //  var (success, error) = await _rentals.RentAsync(id, customerId);
 
-            if (success)
-            {
-                TempData["Success"] = "Film loué avec succès.";
-                return RedirectToAction(nameof(Index));
-            }
+            //if (success)
+            //{
+              //  TempData["Success"] = "Film loué avec succès.";
+                //return RedirectToAction(nameof(Index));
+            //}
 
-            TempData["Error"] = error;
-            return RedirectToAction(nameof(Details), new { id });
-        }
+            //TempData["Error"] = error;
+            //return RedirectToAction(nameof(Details), new { id });
+        //}
 
         // TP3 - 5. Details : film (SQL Server) + avis et moyenne (MongoDB)
         //   via MovieDetailsViewModel
         //   (créé au TP1, adapté au TP2, complété au TP3)
+        [AllowAnonymous]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -264,7 +274,7 @@ namespace ASPCoreFirstApp.Controllers
                 return NotFound();
 
             // 2. Les clients pour le bouton « Louer » (4.2)
-            ViewBag.Customers = new SelectList(await _rentals.GetCustomersAsync(), "Id", "Name");
+            //ViewBag.Customers = new SelectList(await _rentals.GetCustomersAsync(), "Id", "Name");
 
             // 3. Charger les avis et la moyenne depuis MongoDB
             var vm = new MovieDetailsViewModel

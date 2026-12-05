@@ -1,8 +1,9 @@
 
+using ASPCoreFirstApp.Data;
+using ASPCoreFirstApp.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using ASPCoreFirstApp.Models;
-using ASPCoreFirstApp.Data;
 
 namespace ASPCoreFirstApp.Controllers;
 
@@ -13,9 +14,13 @@ public class GenreController : Controller
 
     public async Task<IActionResult> Index()
     => View(await _db.Genres.AsNoTracking().ToListAsync());
+    
+    [Authorize(Roles = "Admin")]
     public IActionResult Create() => View();
+
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create([Bind("Name")] Genre genre)
     {
         if (!ModelState.IsValid) return View(genre);

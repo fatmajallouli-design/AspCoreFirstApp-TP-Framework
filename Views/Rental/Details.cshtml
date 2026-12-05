@@ -1,0 +1,7 @@
+﻿@model ASPCoreFirstApp.ViewModels.RentalHistoryItemVm
+
+<h1>Détail de la location</h1>
+<p>Film : @Model.MovieName</p>
+<p>Date : @Model.RentedAt.ToString("dd/MM/yyyy HH:mm")</p>
+
+<a asp-action="MesLocations">Retour à mes locations</a>
